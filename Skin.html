@@ -1,0 +1,1739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkinGuard AI - Skin Cancer Detection</title>
+    <script src="https://unpkg.com/react@17/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@17/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/axios/1.4.0/axios.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f8f9fa;
+            color: #333;
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        header {
+            background: linear-gradient(135deg, #2c3e50 0%, #4ca1af 100%);
+            color: white;
+            padding: 1rem 0;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo i {
+            margin-right: 10px;
+            color: #4cd7d0;
+        }
+        
+        .nav-links {
+            display: flex;
+            list-style: none;
+        }
+        
+        .nav-links li {
+            margin-left: 2rem;
+        }
+        
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        
+        .nav-links a:hover {
+            color: #4cd7d0;
+        }
+        
+        .auth-buttons {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .auth-btn {
+            background: transparent;
+            border: 1px solid white;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .auth-btn:hover {
+            background: white;
+            color: #2c3e50;
+        }
+        
+        .hero {
+            background: linear-gradient(rgba(44, 62, 80, 0.8), rgba(44, 62, 80, 0.8)), url('https://images.unsplash.com/photo-1576091160399-112ba8d25d1f?ixlib=rb-4.0.3&auto=format&fit=crop&w=1500&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 4rem 0;
+            text-align: center;
+        }
+        
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .hero h1 {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .btn {
+            display: inline-block;
+            background: #4cd7d0;
+            color: white;
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.3s;
+            text-decoration: none;
+        }
+        
+        .btn:hover {
+            background: #3ab9b3;
+            transform: translateY(-3px);
+        }
+        
+        .btn-secondary {
+            background: #95a5a6;
+        }
+        
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+        
+        .btn-danger {
+            background: #e74c3c;
+        }
+        
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        
+        .btn-admin {
+            background: #9b59b6;
+        }
+        
+        .btn-admin:hover {
+            background: #8e44ad;
+        }
+        
+        .section {
+            padding: 4rem 0;
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: #2c3e50;
+        }
+        
+        .section-title h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        
+        .section-title p {
+            color: #7f8c8d;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+        
+        .detection-box {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .upload-area {
+            border: 2px dashed #4cd7d0;
+            border-radius: 10px;
+            padding: 2rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .upload-area:hover {
+            background: #f1f1f1;
+        }
+        
+        .upload-area i {
+            font-size: 3rem;
+            color: #4cd7d0;
+            margin-bottom: 1rem;
+        }
+        
+        .upload-area p {
+            color: #7f8c8d;
+        }
+        
+        .results {
+            display: none;
+            margin-top: 2rem;
+        }
+        
+        .results.active {
+            display: block;
+        }
+        
+        .result-card {
+            background: #f8f9fa;
+            border-left: 4px solid #4cd7d0;
+            padding: 1.5rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+        }
+        
+        .result-card h3 {
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+        
+        .probability-bar {
+            height: 10px;
+            background: #e0e0e0;
+            border-radius: 5px;
+            margin: 1rem 0;
+            overflow: hidden;
+        }
+        
+        .probability-level {
+            height: 100%;
+            background: #4cd7d0;
+            border-radius: 5px;
+            transition: width 1s ease-in-out;
+        }
+        
+        .info-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 3rem;
+        }
+        
+        .info-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s;
+        }
+        
+        .info-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .info-card img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+        }
+        
+        .info-card-content {
+            padding: 1.5rem;
+        }
+        
+        .info-card h3 {
+            color: #2c3e50;
+            margin-bottom: 1rem;
+        }
+        
+        .info-card p {
+            color: #7f8c8d;
+        }
+        
+        .loading {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            margin: 2rem 0;
+        }
+        
+        .spinner {
+            border: 4px solid rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #4cd7d0;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 1rem;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        footer {
+            background: #2c3e50;
+            color: white;
+            padding: 3rem 0;
+            text-align: center;
+        }
+        
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .footer-logo {
+            font-size: 2rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+        
+        .footer-links {
+            display: flex;
+            list-style: none;
+            margin: 1rem 0;
+        }
+        
+        .footer-links li {
+            margin: 0 1rem;
+        }
+        
+        .footer-links a {
+            color: white;
+            text-decoration: none;
+        }
+        
+        .footer-links a:hover {
+            color: #4cd7d0;
+        }
+        
+        .copyright {
+            margin-top: 2rem;
+            color: #bdc3c7;
+        }
+        
+        /* Login Modal Styles */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .modal {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .modal-header h2 {
+            color: #2c3e50;
+        }
+        
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #7f8c8d;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #2c3e50;
+            font-weight: 500;
+        }
+        
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+        }
+        
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: #4cd7d0;
+        }
+        
+        .form-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 1.5rem;
+        }
+        
+        .form-footer a {
+            color: #4cd7d0;
+            text-decoration: none;
+        }
+        
+        .form-footer a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Dashboard Styles */
+        .dashboard-header {
+            background: white;
+            padding: 1rem 0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 2rem;
+        }
+        
+        .dashboard-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        
+        .dashboard-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .dashboard-card h3 {
+            color: #2c3e50;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+        }
+        
+        .dashboard-card h3 i {
+            margin-right: 10px;
+            color: #4cd7d0;
+        }
+        
+        .history-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        
+        .history-table th, .history-table td {
+            padding: 0.8rem;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .history-table th {
+            background: #f8f9fa;
+            color: #2c3e50;
+            font-weight: 600;
+        }
+        
+        .history-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .stage-badge {
+            display: inline-block;
+            padding: 0.3rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+        
+        .stage-0 {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .stage-1 {
+            background: #e3f2fd;
+            color: #1565c0;
+        }
+        
+        .stage-2 {
+            background: #fff3e0;
+            color: #ef6c00;
+        }
+        
+        .stage-3 {
+            background: #ffebee;
+            color: #c62828;
+        }
+        
+        .stage-4 {
+            background: #f3e5f5;
+            color: #7b1fa2;
+        }
+        
+        .hospital-list, .doctor-list {
+            list-style: none;
+        }
+        
+        .hospital-list li, .doctor-list li {
+            padding: 0.8rem 0;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .hospital-list li:last-child, .doctor-list li:last-child {
+            border-bottom: none;
+        }
+        
+        .hospital-name, .doctor-name {
+            font-weight: 600;
+            color: #2c3e50;
+        }
+        
+        .hospital-rating, .doctor-rating {
+            color: #f39c12;
+            margin-left: 0.5rem;
+        }
+        
+        .hospital-address, .doctor-specialty {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            margin-top: 0.3rem;
+        }
+        
+        .doctor-charge {
+            color: #27ae60;
+            font-weight: 600;
+            margin-top: 0.5rem;
+        }
+        
+        .video-consultation {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .video-card {
+            background: #f8f9fa;
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.3s;
+        }
+        
+        .video-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .video-thumbnail {
+            position: relative;
+            height: 180px;
+            overflow: hidden;
+        }
+        
+        .video-thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .video-play {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.7);
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+        
+        .video-content {
+            padding: 1rem;
+        }
+        
+        .video-title {
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 0.5rem;
+        }
+        
+        .video-desc {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+        
+        .admin-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: #4cd7d0;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            color: #7f8c8d;
+            font-weight: 500;
+        }
+        
+        @media (max-width: 768px) {
+            .nav-links {
+                display: none;
+            }
+            
+            .hero h1 {
+                font-size: 2.5rem;
+            }
+            
+            .info-cards {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .auth-buttons {
+                display: none;
+            }
+            
+            .mobile-auth {
+                display: block;
+                margin-top: 2rem;
+            }
+            
+            .admin-stats {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .video-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        // Predefined admin account
+        const adminUser = {
+            id: 'admin',
+            name: 'Administrator',
+            email: 'admin@skinguard.ai',
+            password: 'admin123',
+            role: 'admin',
+            joinDate: new Date().toISOString()
+        };
+
+        // User data storage simulation
+        let users = JSON.parse(localStorage.getItem('skinGuardUsers')) || [];
+        // Add admin user if not exists
+        if (!users.some(u => u.role === 'admin')) {
+            users.push(adminUser);
+            localStorage.setItem('skinGuardUsers', JSON.stringify(users));
+        }
+        
+        let currentUser = JSON.parse(localStorage.getItem('skinGuardCurrentUser')) || null;
+        
+        // Analysis history storage
+        let analysisHistory = JSON.parse(localStorage.getItem('skinGuardAnalysisHistory')) || [];
+        
+        // Mock backend API simulation
+        const analyzeSkinImage = async (imageData, userId) => {
+            // In a real application, this would be an API call to your backend
+            // which would then use a machine learning model for analysis
+            
+            // Simulate API delay
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            
+            // Generate mock results for demonstration
+            const conditions = [
+                { name: "Benign", probability: Math.random() * 40 + 50 },
+                { name: "Malignant", probability: Math.random() * 15 + 5 },
+                { name: "Melanoma", probability: Math.random() * 10 + 2 }
+            ];
+            
+            // Normalize to sum to 100%
+            const total = conditions.reduce((sum, condition) => sum + condition.probability, 0);
+            conditions.forEach(condition => {
+                condition.probability = (condition.probability / total * 100).toFixed(2);
+            });
+            
+            // Sort by probability (highest first)
+            conditions.sort((a, b) => b.probability - a.probability);
+            
+            // Determine cancer stage based on probability
+            const cancerProbability = parseFloat(conditions.find(c => c.name !== "Benign").probability);
+            let stage = "Not detected";
+            
+            if (cancerProbability > 30) {
+                if (cancerProbability <= 50) stage = "Stage 1";
+                else if (cancerProbability <= 70) stage = "Stage 2";
+                else if (cancerProbability <= 85) stage = "Stage 3";
+                else stage = "Stage 4";
+            }
+            
+            const result = {
+                conditions,
+                message: conditions[0].probability > 70 ? 
+                    "High probability of abnormal skin condition. Please consult a dermatologist." :
+                    "Low probability of abnormal skin condition. Continue monitoring any changes.",
+                riskLevel: conditions[0].probability > 70 ? "high" : "low",
+                stage: stage,
+                timestamp: new Date().toISOString(),
+                userId: userId,
+                userName: users.find(u => u.id === userId)?.name || "Unknown"
+            };
+            
+            // Save to history
+            analysisHistory.push(result);
+            localStorage.setItem('skinGuardAnalysisHistory', JSON.stringify(analysisHistory));
+            
+            // Export to Excel (simulated)
+            exportToExcel();
+            
+            return result;
+        };
+        
+        // Export data to Excel (simulated)
+        const exportToExcel = () => {
+            try {
+                const data = analysisHistory.map(item => ({
+                    Date: new Date(item.timestamp).toLocaleDateString(),
+                    "User ID": item.userId,
+                    "User Name": item.userName,
+                    "Highest Probability Condition": item.conditions[0].name,
+                    "Probability (%)": item.conditions[0].probability,
+                    "Cancer Stage": item.stage,
+                    "Risk Level": item.riskLevel
+                }));
+                
+                const worksheet = XLSX.utils.json_to_sheet(data);
+                const workbook = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(workbook, worksheet, "Skin Analysis History");
+                XLSX.writeFile(workbook, "SkinGuard_Analysis_History.xlsx");
+            } catch (error) {
+                console.error("Error exporting to Excel:", error);
+            }
+        };
+        
+        // Mock hospital data
+        const hospitals = [
+            {
+                id: 1,
+                name: "City Cancer Center",
+                rating: 4.8,
+                address: "123 Medical Blvd, Health City",
+                specialties: ["Melanoma Treatment", "Oncology Surgery"],
+                distance: "2.5 miles"
+            },
+            {
+                id: 2,
+                name: "University Medical Hospital",
+                rating: 4.7,
+                address: "456 College Ave, Academic Town",
+                specialties: ["Dermatology", "Radiation Oncology"],
+                distance: "5.2 miles"
+            },
+            {
+                id: 3,
+                name: "Sunshine Skin Clinic",
+                rating: 4.5,
+                address: "789 Beach Rd, Coastal City",
+                specialties: ["Skin Cancer Screening", "Mohs Surgery"],
+                distance: "8.7 miles"
+            }
+        ];
+        
+        // Top Indian dermatologists
+        const topDoctors = [
+            {
+                id: 1,
+                name: "Dr. R.K. Joshi",
+                specialty: "Dermatologist & Skin Cancer Specialist",
+                experience: "15+ years",
+                rating: 4.9,
+                charge: "₹1,500",
+                location: "Delhi",
+                image: "https://images.unsplash.com/photo-1612349317150-e413f6a5b16d?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 2,
+                name: "Dr. Priya Sharma",
+                specialty: "Oncodermatologist",
+                experience: "12+ years",
+                rating: 4.8,
+                charge: "₹1,200",
+                location: "Mumbai",
+                image: "https://images.unsplash.com/photo-1559839734-2b71ea197ec2?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 3,
+                name: "Dr. S. Mehra",
+                specialty: "Dermatologic Surgeon",
+                experience: "18+ years",
+                rating: 4.7,
+                charge: "₹2,000",
+                location: "Bangalore",
+                image: "https://images.unsplash.com/photo-1622253692010-333f2da6031d?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
+            },
+            {
+                id: 4,
+                name: "Dr. Anjali Patel",
+                specialty: "Melanoma Specialist",
+                experience: "10+ years",
+                rating: 4.9,
+                charge: "₹1,800",
+                location: "Chennai",
+                image: "https://images.unsplash.com/photo-1594824476967-48c8b964273f?ixlib=rb-4.0.3&auto=format&fit=crop&w=500&q=80"
+            }
+        ];
+        
+        // Educational videos
+        const educationalVideos = [
+            {
+                id: 1,
+                title: "Understanding Skin Cancer: Types and Symptoms",
+                description: "Learn about different types of skin cancer and how to identify early warning signs.",
+                thumbnail: "https://i.ytimg.com/vi/_VZq7dZpEP4/maxresdefault.jpg",
+                url: "https://www.youtube.com/embed/_VZq7dZpEP4"
+            },
+            {
+                id: 2,
+                title: "ABCDE Rule of Melanoma Detection",
+                description: "Dermatologist explains the ABCDE rule for identifying potential melanoma.",
+                thumbnail: "https://i.ytimg.com/vi/2GnKleONB6Y/maxresdefault.jpg",
+                url: "https://www.youtube.com/embed/2GnKleONB6Y"
+            },
+            {
+                id: 3,
+                title: "Skin Self-Examination Guide",
+                description: "Step-by-step guide to performing a thorough skin self-examination at home.",
+                thumbnail: "https://i.ytimg.com/vi/uxZFlOUC7eY/maxresdefault.jpg",
+                url: "https://www.youtube.com/embed/uxZFlOUC7eY"
+            }
+        ];
+
+        const LoginModal = ({ isOpen, onClose, onSwitchToRegister, onLogin, isAdminLogin }) => {
+            const [email, setEmail] = useState("");
+            const [password, setPassword] = useState("");
+            const [error, setError] = useState("");
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                setError("");
+                
+                const user = users.find(u => u.email === email && u.password === password);
+                if (user) {
+                    if (isAdminLogin && user.role !== 'admin') {
+                        setError("This is not an admin account");
+                        return;
+                    }
+                    localStorage.setItem('skinGuardCurrentUser', JSON.stringify(user));
+                    onLogin(user);
+                    onClose();
+                } else {
+                    setError("Invalid email or password");
+                }
+            };
+
+            if (!isOpen) return null;
+
+            return (
+                <div className="modal-overlay">
+                    <div className="modal">
+                        <div className="modal-header">
+                            <h2>{isAdminLogin ? 'Admin Login' : 'Login'}</h2>
+                            <button className="close-btn" onClick={onClose}>&times;</button>
+                        </div>
+                        <form onSubmit={handleSubmit}>
+                            <div className="form-group">
+                                <label>Email</label>
+                                <input 
+                                    type="email" 
+                                    value={email} 
+                                    onChange={(e) => setEmail(e.target.value)} 
+                                    required 
+                                />
+                            </div>
+                            <div className="form-group">
+                                <label>Password</label>
+                                <input 
+                                    type="password" 
+                                    value={password} 
+                                    onChange={(e) => setPassword(e.target.value)} 
+                                    required 
+                                />
+                            </div>
+                            {error && <div style={{color: 'red', marginBottom: '1rem'}}>{error}</div>}
+                            <button type="submit" className="btn" style={{width: '100%'}}>
+                                {isAdminLogin ? 'Admin Login' : 'Login'}
+                            </button>
+                            {!isAdminLogin && (
+                                <div className="form-footer">
+                                    <a href="#" onClick={onSwitchToRegister}>Create an account</a>
+                                    <a href="#">Forgot password?</a>
+                                </div>
+                            )}
+                        </form>
+                    </div>
+                </div>
+            );
+        };
+
+        const RegisterModal = ({ isOpen, onClose, onSwitchToLogin, onRegister }) => {
+            const [name, setName] = useState("");
+            const [email, setEmail] = useState("");
+            const [password, setPassword] = useState("");
+            const [confirmPassword, setConfirmPassword] = useState("");
+            const [error, setError] = useState("");
+
+            const handleSubmit = (e) => {
+                e.preventDefault();
+                setError("");
+                
+                if (password !== confirmPassword) {
+                    setError("Passwords do not match");
+                    return;
+                }
+                
+                if (users.some(u => u.email === email)) {
+                    setError("Email already registered");
+                    return;
+                }
+                
+                const newUser = {
+                    id: Date.now(),
+                    name,
+                    email,
+                    password,
+                    role: 'user',
+                    joinDate: new Date().toISOString()
+                };
+                
+                users.push(newUser);
+                localStorage.setItem('skinGuardUsers', JSON.stringify(users));
+                localStorage.setItem('skinGuardCurrentUser', JSON.stringify(newUser));
+                onRegister(newUser);
+                onClose();
+            };
+
+            if (!isOpen) return null;
+
+            return (
+                <div className="modal-overlay">
+                    <div className="modal">
+                        <div className="modal-header">
+                            <h2>Create Account</h2>
+                            <button className="close-btn" onClick={onClose}>&times;</button>
+                        </div>
+                        <form onSubmit={handleSubmit}>
+                            <div className="form-group">
+                                <label>Full Name</label>
+                                <input 
+                                    type="text" 
+                                    value={name} 
+                                    onChange={(e) => setName(e.target.value)} 
+                                    required 
+                                />
+                            </div>
+                            <div className="form-group">
+                                <label>Email</label>
+                                <input 
+                                    type="email" 
+                                    value={email} 
+                                    onChange={(e) => setEmail(e.target.value)} 
+                                    required 
+                                />
+                            </div>
+                            <div className="form-group">
+                                <label>Password</label>
+                                <input 
+                                    type="password" 
+                                    value={password} 
+                                    onChange={(e) => setPassword(e.target.value)} 
+                                    required 
+                                />
+                            </div>
+                            <div className="form-group">
+                                <label>Confirm Password</label>
+                                <input 
+                                    type="password" 
+                                    value={confirmPassword} 
+                                    onChange={(e) => setConfirmPassword(e.target.value)} 
+                                    required 
+                                />
+                            </div>
+                            {error && <div style={{color: 'red', marginBottom: '1rem'}}>{error}</div>}
+                            <button type="submit" className="btn" style={{width: '100%'}}>Register</button>
+                            <div className="form-footer">
+                                <a href="#" onClick={onSwitchToLogin}>Already have an account? Login</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            );
+        };
+
+        const Header = ({ user, onLoginClick, onRegisterClick, onAdminLoginClick, onLogout }) => {
+            return (
+                <header>
+                    <div className="container">
+                        <nav>
+                            <div className="logo">
+                                <i className="fas fa-stethoscope"></i>
+                                SkinGuard AI
+                            </div>
+                            <ul className="nav-links">
+                                <li><a href="#home">Home</a></li>
+                                <li><a href="#detection">Detection</a></li>
+                                <li><a href="#info">Information</a></li>
+                                {user && <li><a href="#dashboard">Dashboard</a></li>}
+                                {user && user.role === 'admin' && <li><a href="#admin">Admin</a></li>}
+                                <li><a href="#doctors">Doctors</a></li>
+                            </ul>
+                            <div className="auth-buttons">
+                                {user ? (
+                                    <div style={{display: 'flex', alignItems: 'center', gap: '10px'}}>
+                                        <span>Hello, {user.name}</span>
+                                        <button className="auth-btn" onClick={onLogout}>Logout</button>
+                                    </div>
+                                ) : (
+                                    <>
+                                        <button className="auth-btn" onClick={onLoginClick}>Login</button>
+                                        <button className="auth-btn" onClick={onRegisterClick}>Register</button>
+                                        <button className="auth-btn btn-admin" onClick={onAdminLoginClick}>Admin</button>
+                                    </>
+                                )}
+                            </div>
+                        </nav>
+                    </div>
+                </header>
+            );
+        };
+
+        const Hero = ({ user, onGetStarted }) => {
+            return (
+                <section className="hero" id="home">
+                    <div className="container">
+                        <div className="hero-content">
+                            <h1>Early Detection Saves Lives</h1>
+                            <p>SkinGuard AI uses advanced machine learning technology to help identify potential skin cancer from images. Get instant analysis and recommendations for your skin health.</p>
+                            {user ? (
+                                <a href="#detection" className="btn">Check Your Skin Now</a>
+                            ) : (
+                                <button className="btn" onClick={onGetStarted}>Get Started</button>
+                            )}
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        const DetectionSection = ({ user }) => {
+            const [image, setImage] = useState(null);
+            const [results, setResults] = useState(null);
+            const [isLoading, setIsLoading] = useState(false);
+            const [error, setError] = useState(null);
+
+            const handleImageUpload = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    // Validate file type
+                    if (!file.type.match('image.*')) {
+                        setError('Please upload an image file');
+                        return;
+                    }
+                    
+                    // Validate file size (max 5MB)
+                    if (file.size > 5 * 1024 * 1024) {
+                        setError('Please upload an image smaller than 5MB');
+                        return;
+                    }
+                    
+                    setError(null);
+                    const reader = new FileReader();
+                    reader.onloadend = () => {
+                        setImage(reader.result);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            };
+
+            const analyzeImage = async () => {
+                if (!image) return;
+                
+                if (!user) {
+                    setError('Please login to use this feature');
+                    return;
+                }
+                
+                setIsLoading(true);
+                setError(null);
+                
+                try {
+                    const analysisResults = await analyzeSkinImage(image, user.id);
+                    setResults(analysisResults);
+                } catch (err) {
+                    setError('Analysis failed. Please try again.');
+                    console.error('Analysis error:', err);
+                } finally {
+                    setIsLoading(false);
+                }
+            };
+
+            return (
+                <section className="section" id="detection">
+                    <div className="container">
+                        <div className="section-title">
+                            <h2>Skin Cancer Detection</h2>
+                            <p>Upload an image of your skin concern for analysis. Our AI will provide a preliminary assessment (for educational purposes only).</p>
+                        </div>
+                        
+                        <div className="detection-box">
+                            {!user ? (
+                                <div style={{textAlign: 'center', padding: '2rem'}}>
+                                    <h3>Please login to use skin analysis</h3>
+                                    <p>You need to be logged in to access our AI skin analysis features.</p>
+                                </div>
+                            ) : (
+                                <>
+                                    <div className="upload-area" onClick={() => document.getElementById('file-upload').click()}>
+                                        <input 
+                                            type="file" 
+                                            id="file-upload" 
+                                            style={{display: 'none'}} 
+                                            onChange={handleImageUpload} 
+                                            accept="image/*" 
+                                        />
+                                        {image ? (
+                                            <div>
+                                                <img src={image} alt="Uploaded preview" style={{maxWidth: '100%', maxHeight: '300px', borderRadius: '5px'}} />
+                                                <p>Click to change image</p>
+                                            </div>
+                                        ) : (
+                                            <div>
+                                                <i className="fas fa-cloud-upload-alt"></i>
+                                                <p>Click to upload an image of your skin</p>
+                                            </div>
+                                        )}
+                                    </div>
+                                    
+                                    {error && (
+                                        <div style={{color: 'red', marginBottom: '1rem', textAlign: 'center'}}>
+                                            {error}
+                                        </div>
+                                    )}
+                                    
+                                    {image && !isLoading && !results && (
+                                        <div style={{textAlign: 'center'}}>
+                                            <button className="btn" onClick={analyzeImage}>
+                                                Analyze Image
+                                            </button>
+                                        </div>
+                                    )}
+                                    
+                                    {isLoading && (
+                                        <div className="loading">
+                                            <div className="spinner"></div>
+                                            <p>Analyzing your image with our AI model...</p>
+                                        </div>
+                                    )}
+                                    
+                                    <div className={`results ${results ? 'active' : ''}`}>
+                                        <h3>Analysis Results</h3>
+                                        <div className="result-card" style={{borderLeftColor: results?.riskLevel === 'high' ? '#e74c3c' : '#4cd7d0'}}>
+                                            <h3>Overall Assessment</h3>
+                                            <p>{results?.message}</p>
+                                            {results?.stage !== "Not detected" && (
+                                                <div style={{marginTop: '1rem'}}>
+                                                    <h4>Cancer Stage: <span className={`stage-badge stage-${results?.stage.split(' ')[1]}`}>{results?.stage}</span></h4>
+                                                </div>
+                                            )}
+                                        </div>
+                                        
+                                        {results?.conditions.map((condition, index) => (
+                                            <div className="result-card" key={index}>
+                                                <h3>{condition.name}</h3>
+                                                <div className="probability-bar">
+                                                    <div 
+                                                        className="probability-level" 
+                                                        style={{width: `${condition.probability}%`}}
+                                                    ></div>
+                                                </div>
+                                                <p>{condition.probability}% probability</p>
+                                            </div>
+                                        ))}
+                                        
+                                        {results?.riskLevel === 'high' && (
+                                            <div style={{marginTop: '2rem'}}>
+                                                <h3>Recommended Hospitals</h3>
+                                                <p>Based on your results, we recommend consulting with specialists at these facilities:</p>
+                                                <ul className="hospital-list">
+                                                    {hospitals.map(hospital => (
+                                                        <li key={hospital.id}>
+                                                            <div className="hospital-name">
+                                                                {hospital.name} 
+                                                                <span className="hospital-rating">
+                                                                    {hospital.rating} <i className="fas fa-star"></i>
+                                                                </span>
+                                                            </div>
+                                                            <div className="hospital-address">
+                                                                {hospital.address} • {hospital.distance}
+                                                            </div>
+                                                            <div>
+                                                                {hospital.specialties.map((spec, idx) => (
+                                                                    <span key={idx} style={{
+                                                                        display: 'inline-block',
+                                                                        background: '#f0f7fa',
+                                                                        padding: '0.2rem 0.5rem',
+                                                                        borderRadius: '4px',
+                                                                        fontSize: '0.8rem',
+                                                                        margin: '0.3rem 0.3rem 0 0',
+                                                                        color: '#2c3e50'
+                                                                    }}>{spec}</span>
+                                                                ))}
+                                                            </div>
+                                                        </li>
+                                                    ))}
+                                                </ul>
+                                            </div>
+                                        )}
+                                        
+                                        <div style={{marginTop: '2rem', padding: '1rem', background: '#f8f9fa', borderRadius: '5px'}}>
+                                            <h3>Important Notice</h3>
+                                            <p>This analysis is for educational purposes only and is not a substitute for professional medical diagnosis. Please consult a healthcare provider for any health concerns or before making any medical decisions.</p>
+                                            <button className="btn" style={{marginTop: '1rem'}}>
+                                                <i className="fas fa-video"></i> Book Online Consultation
+                                            </button>
+                                        </div>
+                                    </div>
+                                </>
+                            )}
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        const Dashboard = ({ user }) => {
+            const userHistory = analysisHistory.filter(item => item.userId === user.id);
+            
+            return (
+                <section className="section" id="dashboard">
+                    <div className="container">
+                        <div className="section-title">
+                            <h2>Your Health Dashboard</h2>
+                            <p>Track your skin health analysis history and results</p>
+                        </div>
+                        
+                        <div className="dashboard-content">
+                            <div className="dashboard-card">
+                                <h3><i className="fas fa-user"></i> Profile Information</h3>
+                                <p><strong>Name:</strong> {user.name}</p>
+                                <p><strong>Email:</strong> {user.email}</p>
+                                <p><strong>Member since:</strong> {new Date(user.joinDate).toLocaleDateString()}</p>
+                            </div>
+                            
+                            <div className="dashboard-card">
+                                <h3><i className="fas fa-chart-pie"></i> Health Summary</h3>
+                                <p><strong>Total scans:</strong> {userHistory.length}</p>
+                                <p><strong>High risk results:</strong> {userHistory.filter(h => h.riskLevel === 'high').length}</p>
+                                <p><strong>Last scan:</strong> {userHistory.length > 0 ? new Date(userHistory[userHistory.length - 1].timestamp).toLocaleDateString() : 'N/A'}</p>
+                            </div>
+                            
+                            <div className="dashboard-card">
+                                <h3><i className="fas fa-stethoscope"></i> Doctor Consultations</h3>
+                                <p>Connect with dermatologists for professional advice:</p>
+                                <button className="btn" style={{marginTop: '1rem', marginRight: '0.5rem'}}>
+                                    <i className="fas fa-video"></i> Video Consultation
+                                </button>
+                                <button className="btn btn-secondary" style={{marginTop: '1rem'}}>
+                                    <i className="fas fa-map-marker-alt"></i> Find Local Doctors
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div className="dashboard-card">
+                            <h3><i className="fas fa-history"></i> Analysis History</h3>
+                            {userHistory.length > 0 ? (
+                                <table className="history-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Condition</th>
+                                            <th>Probability</th>
+                                            <th>Stage</th>
+                                            <th>Risk Level</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {userHistory.map((history, index) => (
+                                            <tr key={index}>
+                                                <td>{new Date(history.timestamp).toLocaleDateString()}</td>
+                                                <td>{history.conditions[0].name}</td>
+                                                <td>{history.conditions[0].probability}%</td>
+                                                <td>
+                                                    <span className={`stage-badge stage-${history.stage.split(' ')[1] || '0'}`}>
+                                                        {history.stage}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <span style={{
+                                                        color: history.riskLevel === 'high' ? '#e74c3c' : '#27ae60',
+                                                        fontWeight: '600'
+                                                    }}>
+                                                        {history.riskLevel.charAt(0).toUpperCase() + history.riskLevel.slice(1)}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            ) : (
+                                <p>No analysis history yet. Upload your first skin image to get started.</p>
+                            )}
+                        </div>
+                        
+                        <div style={{textAlign: 'center', marginTop: '2rem'}}>
+                            <button className="btn" onClick={exportToExcel}>
+                                <i className="fas fa-download"></i> Export Data to Excel
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        const AdminDashboard = () => {
+            const totalScans = analysisHistory.length;
+            const highRiskScans = analysisHistory.filter(h => h.riskLevel === 'high').length;
+            const totalUsers = users.filter(u => u.role === 'user').length;
+            
+            return (
+                <section className="section" id="admin">
+                    <div className="container">
+                        <div className="section-title">
+                            <h2>Admin Dashboard</h2>
+                            <p>Monitor all user activities and system analytics</p>
+                        </div>
+                        
+                        <div className="admin-stats">
+                            <div className="stat-card">
+                                <div className="stat-number">{totalScans}</div>
+                                <div className="stat-label">Total Scans</div>
+                            </div>
+                            <div className="stat-card">
+                                <div className="stat-number">{highRiskScans}</div>
+                                <div className="stat-label">High Risk Cases</div>
+                            </div>
+                            <div className="stat-card">
+                                <div className="stat-number">{totalUsers}</div>
+                                <div className="stat-label">Registered Users</div>
+                            </div>
+                            <div className="stat-card">
+                                <div className="stat-number">{analysisHistory.length > 0 ? Math.round((highRiskScans / totalScans) * 100) : 0}%</div>
+                                <div className="stat-label">High Risk Percentage</div>
+                            </div>
+                        </div>
+                        
+                        <div className="dashboard-card">
+                            <h3><i className="fas fa-database"></i> All Scan History</h3>
+                            {analysisHistory.length > 0 ? (
+                                <table className="history-table">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>User</th>
+                                            <th>Condition</th>
+                                            <th>Probability</th>
+                                            <th>Stage</th>
+                                            <th>Risk Level</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {analysisHistory.map((history, index) => (
+                                            <tr key={index}>
+                                                <td>{new Date(history.timestamp).toLocaleDateString()}</td>
+                                                <td>{history.userName}</td>
+                                                <td>{history.conditions[0].name}</td>
+                                                <td>{history.conditions[0].probability}%</td>
+                                                <td>
+                                                    <span className={`stage-badge stage-${history.stage.split(' ')[1] || '0'}`}>
+                                                        {history.stage}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    <span style={{
+                                                        color: history.riskLevel === 'high' ? '#e74c3c' : '#27ae60',
+                                                        fontWeight: '600'
+                                                    }}>
+                                                        {history.riskLevel.charAt(0).toUpperCase() + history.riskLevel.slice(1)}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            ) : (
+                                <p>No analysis history yet.</p>
+                            )}
+                        </div>
+                        
+                        <div style={{textAlign: 'center', marginTop: '2rem'}}>
+                            <button className="btn" onClick={exportToExcel}>
+                                <i className="fas fa-download"></i> Export All Data to Excel
+                            </button>
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        const DoctorsSection = () => {
+            const [selectedDoctor, setSelectedDoctor] = useState(null);
+            
+            return (
+                <section className="section" id="doctors">
+                    <div className="container">
+                        <div className="section-title">
+                            <h2>Consult Top Dermatologists</h2>
+                            <p>Connect with India's leading skin cancer specialists for online consultations</p>
+                        </div>
+                        
+                        <div className="dashboard-card">
+                            <h3><i className="fas fa-user-md"></i> Top Dermatologists in India</h3>
+                            <ul className="doctor-list">
+                                {topDoctors.map(doctor => (
+                                    <li key={doctor.id}>
+                                        <div style={{display: 'flex', alignItems: 'center', marginBottom: '1rem'}}>
+                                            <img src={doctor.image} alt={doctor.name} style={{width: '80px', height: '80px', borderRadius: '50%', objectFit: 'cover', marginRight: '1rem'}} />
+                                            <div>
+                                                <div className="doctor-name">
+                                                    {doctor.name} 
+                                                    <span className="doctor-rating">
+                                                        {doctor.rating} <i className="fas fa-star"></i>
+                                                    </span>
+                                                </div>
+                                                <div className="doctor-specialty">{doctor.specialty}</div>
+                                                <div className="doctor-specialty">{doctor.experience} experience</div>
+                                                <div className="doctor-specialty">Based in {doctor.location}</div>
+                                                <div className="doctor-charge">Consultation: {doctor.charge}</div>
+                                            </div>
+                                        </div>
+                                        <button className="btn" style={{marginRight: '0.5rem'}}>
+                                            <i className="fas fa-calendar"></i> Book Appointment
+                                        </button>
+                                        <button className="btn btn-secondary">
+                                            <i className="fas fa-video"></i> Video Consult
+                                        </button>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+                        
+                        <div className="video-consultation">
+                            <h3><i className="fas fa-video"></i> Educational Videos</h3>
+                            <p>Watch these informative videos to learn more about skin cancer detection and prevention:</p>
+                            
+                            <div className="video-grid">
+                                {educationalVideos.map(video => (
+                                    <div className="video-card" key={video.id}>
+                                        <div className="video-thumbnail">
+                                            <img src={video.thumbnail} alt={video.title} />
+                                            <div className="video-play" onClick={() => setSelectedDoctor(video)}>
+                                                <i className="fas fa-play"></i>
+                                            </div>
+                                        </div>
+                                        <div className="video-content">
+                                            <div className="video-title">{video.title}</div>
+                                            <div className="video-desc">{video.description}</div>
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {selectedDoctor && (
+                        <div className="modal-overlay" onClick={() => setSelectedDoctor(null)}>
+                            <div className="modal" style={{maxWidth: '800px'}} onClick={e => e.stopPropagation()}>
+                                <div className="modal-header">
+                                    <h2>{selectedDoctor.title || selectedDoctor.name}</h2>
+                                    <button className="close-btn" onClick={() => setSelectedDoctor(null)}>&times;</button>
+                                </div>
+                                <div style={{padding: '1rem 0'}}>
+                                    {selectedDoctor.url ? (
+                                        <iframe 
+                                            width="100%" 
+                                            height="400" 
+                                            src={selectedDoctor.url}
+                                            frameBorder="0" 
+                                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" 
+                                            allowFullScreen
+                                            title={selectedDoctor.title}
+                                        ></iframe>
+                                    ) : (
+                                        <div>
+                                            <img src={selectedDoctor.image} alt={selectedDoctor.name} style={{width: '100%', maxHeight: '300px', objectFit: 'cover', borderRadius: '8px'}} />
+                                            <div style={{marginTop: '1rem'}}>
+                                                <p><strong>Specialty:</strong> {selectedDoctor.specialty}</p>
+                                                <p><strong>Experience:</strong> {selectedDoctor.experience}</p>
+                                                <p><strong>Location:</strong> {selectedDoctor.location}</p>
+                                                <p><strong>Consultation Fee:</strong> {selectedDoctor.charge}</p>
+                                            </div>
+                                            <button className="btn" style={{marginTop: '1rem', width: '100%'}}>
+                                                <i className="fas fa-calendar"></i> Book Appointment Now
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+                </section>
+            );
+        };
+
+        const InfoSection = () => {
+            return (
+                <section className="section" id="info">
+                    <div className="container">
+                        <div className="section-title">
+                            <h2>Understanding Skin Cancer</h2>
+                            <p>Learn about different types of skin cancer and how to protect yourself.</p>
+                        </div>
+                        
+                        <div className="info-cards">
+                            <div className="info-card">
+                                <img src="https://images.unsplash.com/photo-1551884170-09fb70bae6e9?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Melanoma" />
+                                <div className="info-card-content">
+                                    <h3>Melanoma</h3>
+                                    <p>The most dangerous form of skin cancer that develops when melanocytes mutate and become cancerous. It can spread quickly to other parts of the body if not treated early.</p>
+                                </div>
+                            </div>
+                            
+                            <div className="info-card">
+                                <img src="https://images.unsplash.com/photo-1598256980671-901876b67d68?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Basal Cell Carcinoma" />
+                                <div className="info-card-content">
+                                    <h3>Basal Cell Carcinoma</h3>
+                                    <p>The most common type of skin cancer that begins in the basal cells. It often appears as a waxy bump or a flat, flesh-colored lesion.</p>
+                                </div>
+                            </div>
+                            
+                            <div className="info-card">
+                                <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Squamous Cell Carcinoma" />
+                                <div className="info-card-content">
+                                    <h3>Squamous Cell Carcinoma</h3>
+                                    <p>A common form of skin cancer that develops in the squamous cells. It often appears as a red, scaly patch or a raised growth.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            );
+        };
+
+        const Footer = () => {
+            return (
+                <footer>
+                    <div className="container">
+                        <div className="footer-content">
+                            <div className="footer-logo">
+                                <i className="fas fa-stethoscope"></i> SkinGuard AI
+                            </div>
+                            <ul className="footer-links">
+                                <li><a href="#home">Home</a></li>
+                                <li><a href="#detection">Detection</a></li>
+                                <li><a href="#info">Information</a></li>
+                                <li><a href="#dashboard">Dashboard</a></li>
+                                <li><a href="#doctors">Doctors</a></li>
+                                <li><a href="#privacy">Privacy Policy</a></li>
+                                <li><a href="#terms">Terms of Service</a></li>
+                            </ul>
+                            <p className="copyright">© 2023 SkinGuard AI. This is a demonstration only and not intended for medical use.</p>
+                        </div>
+                    </div>
+                </footer>
+            );
+        };
+
+        const App = () => {
+            const [user, setUser] = useState(currentUser);
+            const [showLogin, setShowLogin] = useState(false);
+            const [showAdminLogin, setShowAdminLogin] = useState(false);
+            const [showRegister, setShowRegister] = useState(false);
+
+            useEffect(() => {
+                // Check if user is logged in on app load
+                const savedUser = JSON.parse(localStorage.getItem('skinGuardCurrentUser'));
+                if (savedUser) {
+                    setUser(savedUser);
+                }
+            }, []);
+
+            const handleLogin = (userData) => {
+                setUser(userData);
+            };
+
+            const handleLogout = () => {
+                setUser(null);
+                localStorage.removeItem('skinGuardCurrentUser');
+            };
+
+            const handleGetStarted = () => {
+                setShowRegister(true);
+            };
+
+            return (
+                <div>
+                    <Header 
+                        user={user} 
+                        onLoginClick={() => setShowLogin(true)} 
+                        onRegisterClick={() => setShowRegister(true)}
+                        onAdminLoginClick={() => setShowAdminLogin(true)}
+                        onLogout={handleLogout}
+                    />
+                    
+                    <Hero user={user} onGetStarted={handleGetStarted} />
+                    
+                    <DetectionSection user={user} />
+                    
+                    {user && user.role === 'user' && <Dashboard user={user} />}
+                    
+                    {user && user.role === 'admin' && <AdminDashboard />}
+                    
+                    <DoctorsSection />
+                    
+                    <InfoSection />
+                    
+                    <Footer />
+                    
+                    <LoginModal 
+                        isOpen={showLogin} 
+                        onClose={() => setShowLogin(false)} 
+                        onSwitchToRegister={() => {
+                            setShowLogin(false);
+                            setShowRegister(true);
+                        }}
+                        onLogin={handleLogin}
+                        isAdminLogin={false}
+                    />
+                    
+                    <LoginModal 
+                        isOpen={showAdminLogin} 
+                        onClose={() => setShowAdminLogin(false)} 
+                        onSwitchToRegister={() => {
+                            setShowAdminLogin(false);
+                            setShowRegister(true);
+                        }}
+                        onLogin={handleLogin}
+                        isAdminLogin={true}
+                    />
+                    
+                    <RegisterModal 
+                        isOpen={showRegister} 
+                        onClose={() => setShowRegister(false)} 
+                        onSwitchToLogin={() => {
+                            setShowRegister(false);
+                            setShowLogin(true);
+                        }}
+                        onRegister={handleLogin}
+                    />
+                </div>
+            );
+        };
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
